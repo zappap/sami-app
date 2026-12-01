@@ -264,8 +264,27 @@ export function fillTemplate(templateBytes, rows, CFB) {
     if (rw >= 1) continue; // başlık altındaki eski veriler silinir
     if (!keptRows.has(rw)) keptRows.set(rw, { row: null, cells: [] });
     if (r.type === T.ROW) keptRows.get(rw).row = { type: r.type, data: r.data };
-    else keptRows.get(rw).cells.push({ type: r.type, data: r.data });
+    else keptRows.get(rw).cells.push({ type: r.type, data: Uint8Array.from(r.data) });
   }
+  // Artık hiçbir hücrenin kullanmadığı metinleri SST'den at (Excel de kaydederken böyle yapar).
+  // Böylece yeni metinler, Excel'in sırasıyla (ilk kullanım sırası) sona eklenir.
+  {
+    const refCells = [];
+    for (const [, v] of keptRows) for (const c of v.cells) if (c.type === T.LABELSST) refCells.push(c);
+    for (let s = 1; s < sheets.length; s++) {
+      sheets[s] = sheets[s].map((r) => (r.type === T.LABELSST ? { ...r, data: Uint8Array.from(r.data) } : r));
+      for (const r of sheets[s]) if (r.type === T.LABELSST) refCells.push(r);
+    }
+    const used = new Set(refCells.map((c) => u32(c.data, 6)));
+    const remap = new Map();
+    const pruned = [];
+    sst.strings.forEach((str, i) => { if (used.has(i)) { remap.set(i, pruned.length); pruned.push(str); } });
+    for (const c of refCells) w32(c.data, 6, remap.get(u32(c.data, 6)));
+    sst.strings = pruned;
+    strIndex.clear();
+    sst.strings.forEach((str, i) => { if (!str.runs.length && !str.ext.length && !strIndex.has(str.text)) strIndex.set(str.text, i); });
+  }
+
   const before = sheet.slice(0, dimIdx).map((r) => ({ type: r.type, data: r.data }));
   const after = sheet.slice(k).map((r) => ({ type: r.type, data: r.data }));
 

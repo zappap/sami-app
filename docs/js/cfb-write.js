@@ -95,10 +95,11 @@ export function writeCFB(entries, rootClsid = EXCEL_CLSID) {
   for (const n of big) n.start = chain(sectorsFor(n.content.length));
   root.start = chain(miniStreamSectors);
   const miniFatStart = chain(miniFatSectors);
-  const dirStart = chain(dirSectors);
+  // Excel'in sırası: FAT sektörleri, ardından dizin
   const fatStart = next;
   for (let i = 0; i < fatSectors; i++) fat[fatStart + i] = FATSECT;
   next += fatSectors;
+  const dirStart = chain(dirSectors);
 
   // --- yaz ---
   const out = new Uint8Array(SECT + total * SECT);

@@ -16,8 +16,16 @@ Her şey tarayıcıda çalışır: sunucu yok, PDF'ler bilgisayardan dışarı �
 - `docs/js/cfb-write.js`: .xls kabını (OLE2) yazar.
 - `docs/vendor/`: pdf.js 4.10.38 ve cfb.js 1.2.2 (yalnızca okuma için).
 
-Şablon mavi.web.tr'den tarayıcıyla indirilemediği için (CORS/http) repoda tutulur. Mavi şablonu değiştirirse
-`docs/sablon.xls` dosyasını güncellemek yeterli; ya da sayfadaki "Şablon ayarı" ile o seferlik yenisi seçilebilir.
+### Şablon (`docs/sablon.xls`)
+Mavi sistemi, mavi.web.tr'deki ham şablonun üzerine yazılan dosyayı reddetti; Excel'in **kaydettiği** dosyayı kabul ediyor.
+Bu yüzden `docs/sablon.xls`, Excel'le kaydedilmiş ve kabul edilmiş bir çıktıdan veri satırları silinerek üretildi
+(`tools/make-base.mjs`). Bu şablonla üretilen dosya, eski exe'nin ürettiği dosyayla bayt bayt aynıdır
+(yalnızca özet bilgisi akışları ve birkaç ROW kaydındaki önemsiz bir alan farklı).
+
+Mavi şablonu değiştirirse: yeni şablonu Excel'de açıp bir satır veri girip `.xls` (Excel 97-2003) olarak kaydedin, sonra
+```bash
+node tools/make-base.mjs excel-ile-kaydedilen.xls yeni-mavi-sablon.xls docs/sablon.xls
+```
 
 ## Yayınlama (GitHub Pages)
 Settings → Pages → Source: *Deploy from a branch* → Branch: `main`, klasör: `/docs`.
