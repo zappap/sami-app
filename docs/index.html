@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sami Plaka Aktarım</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚛</text></svg>">
+<style>
+  :root {
+    --bg: #f4f5f7; --card: #ffffff; --text: #1d232b; --muted: #5f6b7a; --line: #d9dee5;
+    --accent: #1f6feb; --accent-text: #ffffff; --ok-bg: #e6f4ea; --ok: #1e7b34; --err-bg: #fdecea; --err: #b3261e;
+    --warn-bg: #fff6e0; --warn: #8a5a00;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14171c; --card: #1d2229; --text: #e7eaee; --muted: #9aa5b1; --line: #313842;
+      --accent: #4c8dff; --accent-text: #0b1220; --ok-bg: #16301f; --ok: #7fd394; --err-bg: #3a1a18; --err: #ff9a8f;
+      --warn-bg: #352a10; --warn: #f2c76b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+  .step { font-weight: 600; margin: 0 0 10px; }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .seg label { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 14px; border: 2px solid var(--line); border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 1.1rem; }
+  .seg input { accent-color: var(--accent); width: 20px; height: 20px; }
+  .seg label:has(input:checked) { border-color: var(--accent); }
+  input[type=text] { width: 100%; padding: 12px; font-size: 1.05rem; border: 2px solid var(--line); border-radius: 10px; background: var(--card); color: var(--text); }
+  input[type=text]:focus { outline: none; border-color: var(--accent); }
+  input[type=text]:disabled { opacity: .5; }
+  .drop { display: block; border: 2px dashed var(--line); border-radius: 10px; padding: 22px; text-align: center; cursor: pointer; color: var(--muted); }
+  .drop.over { border-color: var(--accent); color: var(--text); }
+  .drop input { display: none; }
+  .files { list-style: none; margin: 10px 0 0; padding: 0; font-size: .95rem; }
+  .files li { padding: 6px 0; border-bottom: 1px solid var(--line); word-break: break-all; }
+  button.go { width: 100%; padding: 16px; font-size: 1.15rem; font-weight: 700; border: 0; border-radius: 12px; background: var(--accent); color: var(--accent-text); cursor: pointer; }
+  button.go:disabled { opacity: .5; cursor: default; }
+  .msg { border-radius: 10px; padding: 12px 14px; margin-top: 14px; display: none; }
+  .msg.show { display: block; }
+  .msg.ok { background: var(--ok-bg); color: var(--ok); }
+  .msg.err { background: var(--err-bg); color: var(--err); }
+  .msg.warn { background: var(--warn-bg); color: var(--warn); }
+  .msg a { color: inherit; font-weight: 700; }
+  .preview { overflow-x: auto; margin-top: 12px; display: none; }
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { color: var(--muted); font-weight: 600; }
+  details { color: var(--muted); font-size: .95rem; }
+  details summary { cursor: pointer; }
+  details p { margin: 8px 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>🚛 Sami Plaka Aktarım</h1>
+  <p class="sub">Kantar listesi PDF'lerini YGMS araç giriş/çıkış şablonuna (.xls) aktarır.</p>
+
+  <div class="card">
+    <p class="step">1. İşlem türü</p>
+    <div class="seg">
+      <label><input type="radio" name="yon" value="cikis" checked> Çıkış</label>
+      <label><input type="radio" name="yon" value="giris"> Giriş</label>
+    </div>
+    <div id="belgeWrap" style="margin-top:14px">
+      <label for="belgeNo" class="step" style="display:block">Beyanname No</label>
+      <input type="text" id="belgeNo" autocomplete="off" placeholder="örn. 26351900IM00043166">
+    </div>
+  </div>
+
+  <div class="card">
+    <p class="step">2. PDF dosyaları</p>
+    <label class="drop" id="drop">
+      <input type="file" id="pdfs" accept="application/pdf,.pdf" multiple>
+      <span id="dropText">PDF seçmek için tıklayın veya buraya sürükleyin</span>
+    </label>
+    <ul class="files" id="fileList"></ul>
+  </div>
+
+  <button class="go" id="go" disabled>Dönüştür ve İndir</button>
+  <div class="msg" id="msg"></div>
+  <div class="preview card" id="preview"></div>
+
+  <details>
+    <summary>Şablon ayarı</summary>
+    <p>Varsayılan olarak bu sitedeki şablon (<a href="sablon.xls">sablon.xls</a>) kullanılır. Farklı bir şablon denemek isterseniz buradan seçebilirsiniz (sadece bu işlem için kullanılır). Not: Mavi, Excel ile kaydedilmiş şablonu kabul ediyor.</p>
+    <input type="file" id="tpl" accept=".xls">
+  </details>
+</main>
+
+<script src="vendor/cfb.min.js"></script>
+<script type="module">
+  import * as pdfjs from './vendor/pdf.min.mjs';
+  import { extractRows } from './js/pdf-extract.js';
+  import { toSheetRows, outputFileName } from './js/convert.js';
+  import { fillTemplate } from './js/xls-writer.js';
+
+  pdfjs.GlobalWorkerOptions.workerSrc = './vendor/pdf.worker.min.mjs';
+
+  const $ = (id) => document.getElementById(id);
+  let files = [];
+  let lastUrl = null;
+
+  const isCikis = () => document.querySelector('input[name=yon]:checked').value === 'cikis';
+  function refresh() {
+    $('belgeNo').disabled = !isCikis();
+    $('belgeWrap').style.display = isCikis() ? '' : 'none';
+    $('go').disabled = files.length === 0;
+    $('fileList').innerHTML = '';
+    for (const f of files) {
+      const li = document.createElement('li');
+      li.textContent = '📄 ' + f.name;
+      $('fileList').appendChild(li);
+    }
+    $('dropText').textContent = files.length ? `${files.length} PDF seçildi (değiştirmek için tıklayın)` : 'PDF seçmek için tıklayın veya buraya sürükleyin';
+  }
+  function say(kind, html) {
+    const m = $('msg');
+    m.className = 'msg show ' + kind;
+    m.innerHTML = html;
+  }
+
+  document.querySelectorAll('input[name=yon]').forEach((r) => r.addEventListener('change', refresh));
+  $('pdfs').addEventListener('change', (e) => { files = [...e.target.files]; refresh(); });
+  const drop = $('drop');
+  drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('over'); });
+  drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+  drop.addEventListener('drop', (e) => {
+    e.preventDefault(); drop.classList.remove('over');
+    files = [...e.dataTransfer.files].filter((f) => /\.pdf$/i.test(f.name));
+    refresh();
+  });
+
+  $('go').addEventListener('click', async () => {
+    const belgeNo = $('belgeNo').value.trim();
+    if (isCikis() && !belgeNo && !confirm('Beyanname No boş. Yine de devam edilsin mi?')) return;
+    $('go').disabled = true;
+    $('preview').style.display = 'none';
+    say('warn', 'İşleniyor…');
+    try {
+      const pdfRows = [];
+      for (const f of files) {
+        const rows = await extractRows(pdfjs, new Uint8Array(await f.arrayBuffer()));
+        if (!rows.length) throw new Error(`"${f.name}" içinde tablo bulunamadı.`);
+        pdfRows.push(...rows);
+      }
+      const sheetRows = toSheetRows(pdfRows, { cikis: isCikis(), belgeNo });
+
+      const tplFile = $('tpl').files[0];
+      const tpl = tplFile
+        ? new Uint8Array(await tplFile.arrayBuffer())
+        : new Uint8Array(await (await fetch('sablon.xls', { cache: 'no-cache' })).arrayBuffer());
+
+      const xls = fillTemplate(tpl, sheetRows, window.CFB);
+      const name = outputFileName();
+      if (lastUrl) URL.revokeObjectURL(lastUrl);
+      lastUrl = URL.createObjectURL(new Blob([xls], { type: 'application/vnd.ms-excel' }));
+      const a = document.createElement('a');
+      a.href = lastUrl; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+
+      say('ok', `✅ ${sheetRows.length} araç aktarıldı. Dosya indirildi: <a href="${lastUrl}" download="${name}">${name}</a>`);
+      showPreview(sheetRows);
+    } catch (err) {
+      console.error(err);
+      say('err', 'Hata: ' + (err && err.message ? err.message : err));
+    } finally {
+      $('go').disabled = files.length === 0;
+    }
+  });
+
+  function showPreview(rows) {
+    const p = $('preview');
+    const head = ['Yön', 'Belge Türü', 'Belge No', 'Plaka', 'Tarih', 'Saat'];
+    const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+    const body = rows.map((r) => `<tr><td>${[r[0], r[1], r[2], r[3], r[6], r[7]].map(esc).join('</td><td>')}</td></tr>`).join('');
+    p.innerHTML = `<table><thead><tr><th>${head.join('</th><th>')}</th></tr></thead><tbody>${body}</tbody></table>`;
+    p.style.display = 'block';
+  }
+
+  refresh();
+</script>
+</body>
+</html>
