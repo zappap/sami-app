@@ -14,7 +14,7 @@ Her şey tarayıcıda çalışır: sunucu yok, PDF'ler bilgisayardan dışarı �
   Şablondaki biçimler, sütun genişlikleri, not vb. aynen kalır. Hücreler, eski Excel/xlwings programının
   yazdığı gibi kodlanır: metinler sütunun "@" (Metin) biçimiyle, Belge Türü `3` sayı olarak.
 - `docs/js/cfb-write.js`: .xls kabını (OLE2) yazar.
-- `docs/vendor/`: pdf.js 4.10.38 ve cfb.js 1.2.2 (yalnızca okuma için).
+- `docs/vendor/`: pdf.js 4.10.38 (eski tarayıcılar için "legacy" sürüm) ve cfb.js 1.2.2 (yalnızca okuma için).
 
 ### Şablon (`docs/sablon.xls`)
 Mavi sistemi, mavi.web.tr'deki ham şablonun üzerine yazılan dosyayı reddetti; Excel'in **kaydettiği** dosyayı kabul ediyor.
