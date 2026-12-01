@@ -1,0 +1,9 @@
+{
+  "name": "sami-tools",
+  "private": true,
+  "type": "module",
+  "description": "Siteyi Node'da test etmek için (tarayıcıdaki kodun aynısı)",
+  "dependencies": {
+    "pdfjs-dist": "4.10.38"
+  }
+}
