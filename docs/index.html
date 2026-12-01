@@ -29,7 +29,7 @@
   .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .seg label { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 14px; border: 2px solid var(--line); border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 1.1rem; }
   .seg input { accent-color: var(--accent); width: 20px; height: 20px; }
-  .seg label:has(input:checked) { border-color: var(--accent); }
+  .seg label.on { border-color: var(--accent); }
   input[type=text] { width: 100%; padding: 12px; font-size: 1.05rem; border: 2px solid var(--line); border-radius: 10px; background: var(--card); color: var(--text); }
   input[type=text]:focus { outline: none; border-color: var(--accent); }
   input[type=text]:disabled { opacity: .5; }
@@ -92,6 +92,10 @@
   </details>
 </main>
 
+<script nomodule>
+  document.getElementById('msg').className = 'msg show err';
+  document.getElementById('msg').textContent = 'Bu tarayıcı çok eski. Lütfen Chrome, Edge veya Firefox\'un güncel bir sürümünü kullanın.';
+</script>
 <script src="vendor/cfb.min.js"></script>
 <script type="module">
   import * as pdfjs from './vendor/pdf.min.mjs';
@@ -109,6 +113,7 @@
   function refresh() {
     $('belgeNo').disabled = !isCikis();
     $('belgeWrap').style.display = isCikis() ? '' : 'none';
+    document.querySelectorAll('input[name=yon]').forEach((r) => r.parentElement.classList.toggle('on', r.checked));
     $('go').disabled = files.length === 0;
     $('fileList').innerHTML = '';
     for (const f of files) {
